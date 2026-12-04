@@ -1,6 +1,9 @@
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
 const http = require('node:http');
+const path = require('node:path');
 const { test } = require('node:test');
+const vm = require('node:vm');
 
 process.env.NODE_ENV = 'test';
 delete process.env.TRUST_PROXY_HOPS;
@@ -52,4 +55,32 @@ test('rejects a malformed Clarity project ID', () => {
     /CLARITY_PROJECT_ID must contain only letters and numbers/
   );
   delete process.env.CLARITY_PROJECT_ID;
+});
+
+test('loads Clarity automatically with analytics storage denied', () => {
+  const scriptSource = fs.readFileSync(path.join(__dirname, '..', 'public', 'clarity.js'), 'utf8');
+  const calls = [];
+  const appendedScripts = [];
+  const context = {
+    window: {
+      ENGINET_CLARITY_PROJECT_ID: 'project123',
+      clarity: (...args) => calls.push(args)
+    },
+    document: {
+      createElement: () => ({}),
+      head: { append: (script) => appendedScripts.push(script) }
+    },
+    console
+  };
+
+  vm.runInNewContext(scriptSource, context);
+
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0][0], 'consentv2');
+  assert.deepEqual(JSON.parse(JSON.stringify(calls[0][1])), {
+    ad_Storage: 'denied',
+    analytics_Storage: 'denied'
+  });
+  assert.equal(appendedScripts.length, 1);
+  assert.equal(appendedScripts[0].src, 'https://www.clarity.ms/tag/project123');
 });

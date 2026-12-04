@@ -98,12 +98,12 @@ On signup, users can keep the suggested community ID or type their own. IDs are 
 
 ## Optional Microsoft Clarity analytics
 
-Clarity is optional and is disabled unless `CLARITY_PROJECT_ID` is configured. When enabled, the consent prompt appears only on the public landing page. Clarity loads only after a visitor accepts analytics; visitors can reject or change their choice later using the landing-page **Analytics settings** control. Community preview content is masked, and no Clarity script is included on sign-in or workspace pages.
+Clarity is optional and is disabled unless `CLARITY_PROJECT_ID` is configured. When enabled, it loads automatically on the public landing page in no-cookie mode. The app sends Clarity a denied analytics-storage signal, so Clarity does not set analytics cookies and uses limited, per-page tracking rather than persistent cross-session identity. Community preview content is masked, and no Clarity script is included on sign-in or workspace pages. This mode is not equivalent to full cookie-based analytics.
 
 To enable it:
 
-1. In Microsoft Clarity, open your project and copy its Project ID from **Settings → Setup**. In the project's cookie settings, turn off setting cookies by default so the consent signal controls analytics storage.
+1. In Microsoft Clarity, open your project and copy its Project ID from **Settings → Setup**. In the project's cookie settings, turn off setting cookies by default so the denied consent signal prevents analytics cookies.
 2. In Render, open the EngiNet web service's **Environment** settings and add `CLARITY_PROJECT_ID` with that ID. Do not put the value in GitHub. Redeploy or wait for the service to restart.
-3. Visit the public landing page in a fresh browser session and choose **Allow analytics**. Check Clarity after it has had time to process visits. Selecting **Reject** should leave Clarity unloaded.
+3. Visit the public landing page and check Clarity after it has had time to process visits. If full cross-session analytics is needed, use a consent flow and follow the requirements for your visitors' regions.
 
 This site integration is intended for an adult (18+) audience. Microsoft advises against using Clarity on sites targeting people under 18. Review Microsoft's [consent mode](https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode) and [masking guidance](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking); the app masks its community preview content, but keep private or sensitive information off the public landing page.
