@@ -882,6 +882,11 @@
     document.getElementById(id).hidden = true;
     const form = document.getElementById(id).querySelector('form');
     if (form) form.reset();
+    if (id === 'friendModal') {
+      document.getElementById('friendSubmitBtn').hidden = false;
+      document.getElementById('openFriendChatBtn').hidden = true;
+      document.getElementById('friendError').classList.remove('is-success');
+    }
     document.getElementById('communityError').hidden = true;
     document.getElementById('friendError').hidden = true;
     document.getElementById('profileError').hidden = true;
@@ -1256,18 +1261,42 @@
     }
   });
 
+  const friendInput = document.getElementById('sendFriendInput');
+  const friendSubmitButton = document.getElementById('friendSubmitBtn');
+  const openFriendChatButton = document.getElementById('openFriendChatBtn');
+  const friendError = document.getElementById('friendError');
+
+  friendInput.addEventListener('input', () => {
+    friendSubmitButton.hidden = false;
+    openFriendChatButton.hidden = true;
+    friendError.classList.remove('is-success');
+    setFormError('friendError', '');
+  });
+
+  openFriendChatButton.addEventListener('click', () => {
+    const friendId = friendInput.value.trim();
+    closeModal('friendModal');
+    openDirectMessage(friendId).catch((error) => showToast(error.message, true));
+  });
+
   document.getElementById('friendForm').addEventListener('submit', async (event) => {
     event.preventDefault();
     setFormError('friendError', '');
-    const input = document.getElementById('sendFriendInput');
     try {
       await api('/api/friend-request', {
         method: 'POST',
-        body: JSON.stringify({ to: input.value })
+        body: JSON.stringify({ to: friendInput.value })
       });
       closeModal('friendModal');
       showToast('Friend request sent.');
     } catch (error) {
+      if (error.message === 'You are already friends.') {
+        friendSubmitButton.hidden = true;
+        openFriendChatButton.hidden = false;
+        friendError.classList.add('is-success');
+        setFormError('friendError', 'You are already connected. Open your direct message below.');
+        return;
+      }
       setFormError('friendError', error.message);
     }
   });

@@ -81,6 +81,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .success-heading span { margin-right: 7px; color: var(--accent); }
 .id-field-result { border-color: #425634; }
 .form-message { margin: 10px 0 0; color: var(--danger); font-size: 12px; line-height: 1.5; }
+.form-message.is-success { color: var(--accent); }
 .privacy-note { margin: 23px 0 0; color: var(--quiet); font-size: 11px; text-align: center; }
 .privacy-note span { padding-right: 6px; color: var(--accent); }
 .copyright { margin: 14px 0 0; text-align: center; }
