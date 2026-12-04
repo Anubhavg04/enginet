@@ -1,0 +1,20 @@
+{
+  "name": "enginet",
+  "version": "1.0.0",
+  "description": "A real-time community workspace for engineers, with public rooms and private messaging",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/storage.js && node --check src/realtime/index.js && node --check src/routes/auth.js && node --check src/routes/communities.js && node --check src/routes/social.js && node --check src/services/auth.js && node --check src/services/communities.js && node --check src/services/errors.js && node --check src/services/growth.js && node --check src/services/identifiers.js && node --check src/services/journeys.js && node --check src/services/messages.js && node --check src/services/sessions.js && node --check src/services/social.js && node --check src/services/tasks.js && node --check src/storage/json.js && node --check src/storage/postgres.js && node --check src/scripts/migrate-json-to-postgres.js && node --check src/scripts/backup-postgres.js && node --check public/app.js && node --check public/auth.js && node --check public/landing.js",
+    "test": "node --test",
+    "db:migrate-json": "node src/scripts/migrate-json-to-postgres.js",
+    "db:backup": "node src/scripts/backup-postgres.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "express-rate-limit": "^8.7.5",
+    "pg": "^8.23.1",
+    "socket.io": "^4.7.5"
+  }
+}

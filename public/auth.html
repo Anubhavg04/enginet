@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131a">
+    <meta name="description" content="A focused place for engineers to find their people, build communities, and share ideas.">
+    <title>Account access — EngiNet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body class="auth-page">
+    <main class="auth-layout">
+      <section class="auth-intro">
+        <a class="brand brand-large" href="/" aria-label="EngiNet home">
+          <span class="brand-mark">e</span>
+          <span>enginet<span class="brand-period">.</span></span>
+        </a>
+        <div class="intro-copy">
+          <p class="eyebrow"><span class="status-dot"></span> A community for curious minds</p>
+          <h1>Better work<br>starts with <span>better people.</span></h1>
+          <p class="intro-description">Find your corner of the internet. Share what you’re building, learn from people who get it, and take the conversation one-on-one.</p>
+          <div class="intro-points">
+            <div><span class="point-icon">01</span><span>Join communities that speak your language</span></div>
+            <div><span class="point-icon">02</span><span>Make real connections, without the noise</span></div>
+            <div><span class="point-icon">03</span><span>Start a space of your own in seconds</span></div>
+          </div>
+        </div>
+        <p class="intro-footer">Built for the people building what’s next.</p>
+      </section>
+
+      <section class="auth-panel" aria-label="Account access">
+        <div class="auth-card">
+          <div class="mobile-brand brand">
+            <span class="brand-mark">e</span><span>enginet<span class="brand-period">.</span></span>
+          </div>
+          <p class="eyebrow">YOUR NEXT CONVERSATION STARTS HERE</p>
+          <h2>Welcome to your space.</h2>
+          <p class="auth-subtitle">Create an anonymous account or pick up where you left off.</p>
+
+          <div class="auth-tabs" role="tablist" aria-label="Account options">
+            <button class="auth-tab is-active" id="signupTab" role="tab" aria-selected="true" aria-controls="signupPanel">Create account</button>
+            <button class="auth-tab" id="loginTab" role="tab" aria-selected="false" aria-controls="loginPanel">Sign in</button>
+          </div>
+
+          <section class="auth-form" id="signupPanel" role="tabpanel" aria-labelledby="signupTab">
+            <label class="field-label" for="signupId">Your community ID</label>
+            <div class="id-field">
+              <span class="id-spark" aria-hidden="true">✳</span>
+              <input class="id-input" id="signupId" type="text" minlength="3" maxlength="24" pattern="[A-Za-z0-9]+(-[A-Za-z0-9]+)*" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Generating your ID…" required>
+              <button class="icon-button" id="rerollIdBtn" type="button" aria-label="Generate another ID" title="Generate another ID">↻</button>
+            </div>
+            <p class="field-hint">Keep the suggestion or choose your own 3–24 character ID. IDs are unique, regardless of capitalization.</p>
+            <label class="field-label" for="signupPassword">Create a password</label>
+            <input class="text-field" id="signupPassword" type="password" autocomplete="new-password" placeholder="At least 6 characters, with a letter, number & symbol">
+            <button class="button button-primary button-full" id="signupBtn" type="button">Create my account <span aria-hidden="true">↗</span></button>
+
+            <div class="account-created" id="signupResult" hidden>
+              <p class="success-heading"><span>✓</span> You’re all set. Save your ID and password somewhere safe; passwords cannot be reset.</p>
+              <div class="id-field id-field-result"><code id="finalIdText"></code><button class="button button-quiet" id="copyIdBtn" type="button">Copy ID</button></div>
+              <button class="button button-primary button-full" id="enterAppBtn" type="button">Open your workspace <span aria-hidden="true">↗</span></button>
+            </div>
+          </section>
+
+          <section class="auth-form" id="loginPanel" role="tabpanel" aria-labelledby="loginTab" hidden>
+            <label class="field-label" for="loginId">Community ID</label>
+            <input class="text-field" id="loginId" type="text" autocomplete="username" placeholder="e.g. swift-otter-4821">
+            <label class="field-label" for="loginPassword">Password</label>
+            <input class="text-field" id="loginPassword" type="password" autocomplete="current-password" placeholder="Your password">
+            <button class="button button-primary button-full" id="loginBtn" type="button">Sign in to EngiNet <span aria-hidden="true">↗</span></button>
+          </section>
+          <p class="form-message" id="authError" role="alert" hidden></p>
+          <p class="privacy-note"><span aria-hidden="true">◈</span> No email required. Save your ID and password; there is no password reset.</p>
+          <p class="auth-explore">Just looking? <a href="/">Explore communities first</a></p>
+        </div>
+        <p class="copyright">© 2026 EngiNet · A thoughtful place to connect.</p>
+      </section>
+    </main>
+    <script src="/auth.js" defer></script>
+  </body>
+</html>

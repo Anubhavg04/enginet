@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11131a">
+    <title>Workspace — EngiNet</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/style.css">
+  </head>
+  <body class="workspace-page">
+    <div class="workspace-shell">
+      <aside class="sidebar" id="sidebar">
+        <div class="sidebar-heading">
+          <a class="brand" href="/" aria-label="EngiNet home"><span class="brand-mark">e</span><span>enginet<span class="brand-period">.</span></span></a>
+          <button class="icon-button mobile-close" id="closeSidebarBtn" type="button" aria-label="Close navigation">×</button>
+        </div>
+
+        <div class="workspace-switcher">
+          <div class="workspace-avatar">E</div>
+          <div class="workspace-identity"><strong>Engineering hub</strong><span>Community workspace</span></div>
+          <span class="switcher-chevron" aria-hidden="true">⌄</span>
+        </div>
+
+        <nav class="sidebar-nav" aria-label="Workspace navigation">
+          <button class="nav-link" id="homeBtn" type="button"><span class="nav-icon">⌂</span> Home <span class="nav-shortcut">⌘ 1</span></button>
+          <button class="nav-link" id="careerBtn" type="button"><span class="nav-icon">↗</span> Career Studio</button>
+          <button class="nav-link" id="addFriendBtn" type="button"><span class="nav-icon">＋</span> Find people</button>
+        </nav>
+
+        <section class="sidebar-section">
+          <div class="section-heading">
+            <h2>Communities</h2>
+            <button class="icon-button small-icon" id="createCommunityBtn" type="button" aria-label="Create community" title="Create community">＋</button>
+          </div>
+          <ul class="channel-list" id="communityList" aria-label="Communities"></ul>
+        </section>
+
+        <section class="sidebar-section people-section">
+          <div class="section-heading">
+            <h2>Direct messages</h2>
+            <button class="icon-button small-icon" id="addFriendShortcut" type="button" aria-label="Add a friend" title="Add a friend">＋</button>
+          </div>
+          <ul class="people-list" id="friendsList" aria-label="Friends"></ul>
+          <p class="empty-list" id="friendsEmpty">Your connections will show up here.</p>
+        </section>
+
+        <section class="sidebar-section requests-section" id="requestsSection" hidden>
+          <div class="section-heading"><h2>Friend requests</h2><span class="count-pill" id="requestCount">0</span></div>
+          <ul class="request-list" id="requestsList"></ul>
+        </section>
+
+        <div class="sidebar-bottom">
+          <div class="user-card">
+            <div class="avatar avatar-accent" id="myAvatar">?</div>
+            <div class="user-identity"><strong id="myDisplayName">Member</strong><span id="myIdLabel">Loading ID…</span></div>
+            <button class="icon-button user-menu-button" id="openProfileBtn" type="button" aria-label="Edit profile" title="Edit profile">⚙</button>
+          </div>
+          <button class="signout-button" id="logoutBtn" type="button">Sign out <span aria-hidden="true">↗</span></button>
+        </div>
+      </aside>
+
+      <main class="main-panel">
+        <header class="topbar">
+          <button class="icon-button mobile-menu" id="openSidebarBtn" type="button" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span>Engineering hub</span><span class="breadcrumb-divider">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
+          <div class="topbar-actions"><span class="presence-indicator"><i></i><strong id="presenceCount">0</strong> online</span></div>
+        </header>
+
+        <section class="welcome-view" id="welcomeView">
+          <div class="welcome-content">
+            <div class="welcome-lockup">
+              <div class="welcome-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="welcome-core"><span class="welcome-letter">e</span></div>
+              </div>
+              <div class="welcome-brand">
+                <span>COMMUNITY NETWORK</span>
+                <strong>EngiNet</strong>
+                <small>Ideas moving forward.</small>
+              </div>
+            </div>
+            <p class="eyebrow">YOUR ENGINEERING COMMUNITY</p>
+            <h1>Good ideas grow<br>in good company.</h1>
+            <p class="welcome-description">Drop into a community, find a new collaborator, or start a conversation. Your people are already here.</p>
+            <div class="welcome-actions">
+              <button class="button button-primary" id="welcomeCreateBtn" type="button">Start a community <span aria-hidden="true">↗</span></button>
+              <button class="button button-secondary" id="welcomeFindBtn" type="button">Find people</button>
+            </div>
+            <div class="welcome-note"><span class="welcome-note-icon">✦</span><span><strong>Your space, your pace.</strong> Connect with people who share your curiosity.</span></div>
+          </div>
+        </section>
+
+        <section class="chat-view" id="chatView" hidden>
+          <header class="chat-header">
+            <div class="chat-heading-icon" id="chatHeadingIcon">#</div>
+            <div class="chat-heading-copy"><h1 id="chatTitle">Community</h1><p id="chatSubtitle">A shared space to exchange ideas</p></div>
+            <div class="chat-header-meta" id="chatHeaderMeta"></div>
+          </header>
+          <nav class="community-tabs" id="communityTabs" aria-label="Community views" hidden>
+            <button class="community-tab is-active" id="communityChatTab" type="button" aria-pressed="true">Conversation</button>
+            <button class="community-tab" id="communityJourneyTab" type="button" aria-pressed="false">Build journeys</button>
+            <button class="community-tab" id="communityBoardTab" type="button" aria-pressed="false">Project board</button>
+          </nav>
+          <div class="chat-context" id="chatContext"><span class="context-hash">#</span><span id="contextText">Welcome to the conversation.</span></div>
+          <div class="messages" id="messages" role="log" aria-live="polite" aria-label="Conversation messages"></div>
+          <form class="composer" id="composer">
+            <label class="sr-only" for="messageInput">Write a message</label>
+            <textarea id="messageInput" rows="1" maxlength="2000" placeholder="Message this community…" required></textarea>
+            <div class="composer-footer"><span>Be kind. Build each other up.</span><button class="send-button" id="sendBtn" type="submit" aria-label="Send message">↑</button></div>
+          </form>
+          <section class="project-board" id="projectBoardView" aria-label="Community project board" hidden>
+            <header class="project-board-toolbar">
+              <div><p class="eyebrow">SHARED PROJECT SPACE</p><h2>Make progress together</h2><p>Turn community ideas into small, trackable steps.</p></div>
+              <button class="button button-primary" id="createTaskBtn" type="button">＋ Add task</button>
+            </header>
+            <div class="project-columns">
+              <section class="project-column" aria-labelledby="todoHeading">
+                <header class="project-column-heading"><h3 id="todoHeading">To do</h3><span class="count-pill" id="todoTaskCount">0</span></header>
+                <div class="task-list" id="todoTasks" aria-live="polite"></div>
+              </section>
+              <section class="project-column" aria-labelledby="progressHeading">
+                <header class="project-column-heading"><h3 id="progressHeading">In progress</h3><span class="count-pill" id="progressTaskCount">0</span></header>
+                <div class="task-list" id="progressTasks" aria-live="polite"></div>
+              </section>
+              <section class="project-column" aria-labelledby="doneHeading">
+                <header class="project-column-heading"><h3 id="doneHeading">Done</h3><span class="count-pill" id="doneTaskCount">0</span></header>
+                <div class="task-list" id="doneTasks" aria-live="polite"></div>
+              </section>
+            </div>
+          </section>
+          <section class="build-journeys" id="buildJourneyView" aria-label="Community build journeys" hidden>
+            <header class="project-board-toolbar">
+              <div><p class="eyebrow">LEARN BY BUILDING</p><h2>Turn an idea into engineering work</h2><p>Find teammates, plan milestones, test decisions, and capture what you learned.</p></div>
+              <button class="button button-primary" id="createJourneyBtn" type="button">＋ Start a journey</button>
+            </header>
+            <div class="journey-list" id="journeyList" aria-live="polite"></div>
+            <section class="journey-empty" id="journeyEmpty" hidden>
+              <span class="journey-empty-icon" aria-hidden="true">↗</span>
+              <p class="eyebrow">YOUR FIRST BUILD STARTS HERE</p>
+              <h3>Make a real problem your next project.</h3>
+              <p>Start with a clear problem and a small team. Break the work into milestones, record design and test decisions, and finish with something you can demonstrate.</p>
+              <button class="button button-primary" id="emptyCreateJourneyBtn" type="button">Start the first journey</button>
+            </section>
+            <section class="journey-workspace" id="journeyWorkspace" hidden>
+              <header class="journey-heading">
+                <div>
+                  <div class="journey-status-row"><span class="journey-status" id="journeyStatus"></span><span id="journeyDuration"></span></div>
+                  <h3 id="journeyTitle"></h3>
+                  <p class="journey-creator" id="journeyCreator"></p>
+                </div>
+                <div class="journey-heading-actions">
+                  <button class="button button-secondary" id="joinJourneyBtn" type="button">Join this team</button>
+                  <button class="button button-quiet" id="completeJourneyBtn" type="button" hidden>Mark journey complete</button>
+                </div>
+              </header>
+              <div class="journey-overview-grid">
+                <article class="journey-brief-card"><p class="eyebrow">THE PROBLEM</p><p id="journeyProblem"></p></article>
+                <article class="journey-brief-card"><p class="eyebrow">DEFINITION OF DONE</p><p id="journeyDeliverables"></p></article>
+              </div>
+              <div class="journey-tags" id="journeyTags"></div>
+              <div class="journey-content-grid">
+                <section class="journey-section">
+                  <header class="journey-section-heading"><div><h4>Milestones</h4><p>Complete each step as the team makes progress.</p></div><span class="count-pill" id="journeyMilestoneCount"></span></header>
+                  <ol class="journey-milestones" id="journeyMilestones"></ol>
+                  <div class="journey-team"><h4>Team <span id="journeyMemberCount"></span></h4><div class="journey-member-list" id="journeyMembers"></div></div>
+                </section>
+                <section class="journey-section">
+                  <header class="journey-section-heading"><div><h4>Build log</h4><p>Record design choices, experiments, and lessons.</p></div></header>
+                  <form class="journey-update-form" id="journeyUpdateForm">
+                    <label class="sr-only" for="journeyUpdateKind">Update type</label>
+                    <select class="text-field" id="journeyUpdateKind">
+                      <option value="design">Design note</option>
+                      <option value="experiment">Test / experiment</option>
+                      <option value="decision">Engineering decision</option>
+                      <option value="reflection">What we learned</option>
+                    </select>
+                    <label class="sr-only" for="journeyUpdateMessage">Progress note</label>
+                    <textarea class="text-field text-area" id="journeyUpdateMessage" rows="3" maxlength="1000" placeholder="What did you try, observe, decide, or learn?" required></textarea>
+                    <button class="button button-primary" type="submit">Add to build log</button>
+                  </form>
+                  <div class="journey-timeline" id="journeyTimeline" aria-live="polite"></div>
+                </section>
+              </div>
+            </section>
+          </section>
+        </section>
+
+        <section class="career-view" id="careerView" aria-labelledby="careerTitle" hidden>
+          <header class="career-toolbar career-editor">
+            <div>
+              <p class="eyebrow">PROFESSIONAL GROWTH</p>
+              <h1 id="careerTitle">Career Studio</h1>
+              <p>Track the skills you are building and turn your projects into a portfolio.</p>
+            </div>
+            <button class="button button-secondary" id="printCareerBtn" type="button">Print / Save as PDF</button>
+          </header>
+
+          <section class="career-resume" id="careerResume" aria-label="Career portfolio preview">
+            <header class="resume-heading">
+              <p class="eyebrow">ENGINET CAREER PORTFOLIO</p>
+              <h2 id="careerPreviewName">Your name</h2>
+              <p id="careerPreviewRole" class="resume-target"></p>
+              <p id="careerPreviewHeadline" class="resume-headline"></p>
+            </header>
+            <p id="careerPreviewAbout" class="resume-about"></p>
+            <p id="careerPreviewEducation" class="resume-education"></p>
+            <section class="resume-section" id="resumeSkillsSection">
+              <h3>Skills in progress</h3>
+              <div class="resume-skill-list" id="careerPreviewSkills"></div>
+            </section>
+            <section class="resume-section" id="resumeProjectsSection">
+              <h3>Selected projects</h3>
+              <div class="resume-project-list" id="careerPreviewProjects"></div>
+            </section>
+          </section>
+
+          <form class="career-profile-card career-editor" id="careerProfileForm">
+            <div class="career-card-heading">
+              <div><h2>Your career story</h2><p>Keep this private profile current as your goals change.</p></div>
+              <span class="private-badge">PRIVATE TO YOU</span>
+            </div>
+            <div class="career-fields-grid">
+              <div><label class="field-label" for="careerTargetRole">Target role</label><input class="text-field" id="careerTargetRole" type="text" maxlength="80" placeholder="e.g. Embedded systems engineer"></div>
+              <div><label class="field-label" for="careerEducation">Education</label><input class="text-field" id="careerEducation" type="text" maxlength="160" placeholder="Degree, college, or relevant training"></div>
+              <div class="career-field-wide"><label class="field-label" for="careerHeadline">Professional headline</label><input class="text-field" id="careerHeadline" type="text" maxlength="120" placeholder="What kind of engineer are you becoming?"></div>
+              <div class="career-field-wide"><label class="field-label" for="careerAbout">About your work</label><textarea class="text-field text-area" id="careerAbout" maxlength="600" rows="3" placeholder="Summarize what you are learning, building, or bringing to a team."></textarea></div>
+            </div>
+            <p class="form-message" id="careerError" role="alert" hidden></p>
+            <button class="button button-primary" type="submit">Save career story <span aria-hidden="true">↗</span></button>
+          </form>
+
+          <div class="career-sections-grid career-editor">
+            <section class="career-card" aria-labelledby="careerSkillsTitle">
+              <header class="career-card-heading">
+                <div><h2 id="careerSkillsTitle">Skills to grow</h2><p>Be honest about where you are today.</p></div>
+                <button class="button button-quiet" id="addSkillBtn" type="button">＋ Add skill</button>
+              </header>
+              <div class="career-item-list" id="careerSkills"></div>
+            </section>
+            <section class="career-card" aria-labelledby="careerProjectsTitle">
+              <header class="career-card-heading">
+                <div><h2 id="careerProjectsTitle">Project portfolio</h2><p>Show what you learned by making something.</p></div>
+                <button class="button button-quiet" id="addProjectBtn" type="button">＋ Add project</button>
+              </header>
+              <div class="career-item-list" id="careerProjects"></div>
+            </section>
+          </div>
+          <p class="career-privacy-note career-editor">Your career plan is visible only to you. Use Print / Save as PDF when you want a copy to share.</p>
+        </section>
+      </main>
+
+      <aside class="details-panel" id="detailsPanel">
+        <div class="details-top">
+          <span class="eyebrow">A LITTLE ABOUT US</span>
+          <div class="detail-illustration" aria-hidden="true">
+            <div class="detail-orbit detail-orbit-inner"></div>
+            <div class="detail-orbit detail-orbit-outer"></div>
+            <span class="detail-emblem">✳</span>
+          </div>
+          <h2>Make room for good conversations.</h2>
+          <p>EngiNet brings thoughtful people together around the work they care about.</p>
+        </div>
+        <div class="details-divider"></div>
+        <div class="detail-stat"><span class="detail-stat-icon">◎</span><div><strong id="detailOnlineCount">0</strong><span>people around now</span></div></div>
+        <div class="details-tip"><span>✦</span><p><strong>A small reminder</strong>Every great collaboration starts with a hello.</p></div>
+        <div class="details-footer">Made for builders, by builders.</div>
+      </aside>
+    </div>
+
+    <div class="overlay" id="communityModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="communityDialogTitle">
+        <button class="dialog-close" data-close="communityModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon">#</div><p class="eyebrow">BRING YOUR PEOPLE TOGETHER</p>
+        <h2 id="communityDialogTitle">Create a community</h2>
+        <p class="dialog-description">Give your space a name. Anyone can join in and share what they know.</p>
+        <form id="communityForm"><label class="field-label" for="newCommunityInput">Community name</label><input class="text-field" id="newCommunityInput" type="text" maxlength="40" placeholder="e.g. Creative coding" required><p class="form-message" id="communityError" role="alert" hidden></p><button class="button button-primary button-full" type="submit">Create community <span aria-hidden="true">↗</span></button></form>
+      </section>
+    </div>
+
+    <div class="overlay" id="friendModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="friendDialogTitle">
+        <button class="dialog-close" data-close="friendModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon people-icon">＋</div><p class="eyebrow">GOOD PEOPLE KNOW GOOD PEOPLE</p>
+        <h2 id="friendDialogTitle">Find your people</h2>
+        <p class="dialog-description">Add someone by their EngiNet ID to start a private conversation.</p>
+        <form id="friendForm"><label class="field-label" for="sendFriendInput">Their community ID</label><input class="text-field" id="sendFriendInput" type="text" placeholder="e.g. swift-otter-4821" required><p class="form-message" id="friendError" role="alert" hidden></p><button class="button button-primary button-full" type="submit">Send friend request <span aria-hidden="true">↗</span></button></form>
+      </section>
+    </div>
+
+    <div class="overlay" id="taskModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="taskDialogTitle">
+        <button class="dialog-close" data-close="taskModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon task-icon">✓</div><p class="eyebrow">MAKE THE NEXT STEP CLEAR</p>
+        <h2 id="taskDialogTitle">Add a project task</h2>
+        <p class="dialog-description">Share a focused next step with everyone in this community.</p>
+        <form id="taskForm">
+          <label class="field-label" for="taskTitle">Task</label>
+          <input class="text-field" id="taskTitle" type="text" maxlength="100" placeholder="e.g. Draft the API proposal" required>
+          <label class="field-label" for="taskDescription">Details <span class="optional-label">Optional</span></label>
+          <textarea class="text-field text-area" id="taskDescription" maxlength="1000" rows="3" placeholder="Add context or a definition of done"></textarea>
+          <label class="field-label" for="taskDueDate">Due date <span class="optional-label">Optional</span></label>
+          <input class="text-field" id="taskDueDate" type="date">
+          <p class="form-message" id="taskError" role="alert" hidden></p>
+          <button class="button button-primary button-full" type="submit">Add to board <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+    </div>
+
+    <div class="overlay" id="journeyModal" hidden>
+      <section class="dialog journey-dialog" role="dialog" aria-modal="true" aria-labelledby="journeyDialogTitle">
+        <button class="dialog-close" data-close="journeyModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon growth-icon">↗</div><p class="eyebrow">BUILD SOMETHING YOU CAN EXPLAIN</p>
+        <h2 id="journeyDialogTitle">Start a build journey</h2>
+        <p class="dialog-description">Keep the scope small: pick a real problem, invite collaborators, and agree how you’ll test your solution.</p>
+        <form id="journeyForm">
+          <label class="field-label" for="journeyInputTitle">Project title</label>
+          <input class="text-field" id="journeyInputTitle" type="text" maxlength="80" placeholder="e.g. Campus equipment checkout tracker" required>
+          <label class="field-label" for="journeyInputProblem">Who has what problem?</label>
+          <textarea class="text-field text-area" id="journeyInputProblem" maxlength="800" rows="3" placeholder="Describe a real user need, not just the technology." required></textarea>
+          <label class="field-label" for="journeyInputDeliverables">Definition of done</label>
+          <textarea class="text-field text-area" id="journeyInputDeliverables" maxlength="600" rows="2" placeholder="What can your team demonstrate or test?" required></textarea>
+          <div class="journey-dialog-grid">
+            <div><label class="field-label" for="journeyInputSkills">Skills to practice <span class="optional-label">Comma separated</span></label><input class="text-field" id="journeyInputSkills" type="text" maxlength="320" placeholder="Circuit design, testing"></div>
+            <div><label class="field-label" for="journeyInputTools">Tools or materials <span class="optional-label">Comma separated</span></label><input class="text-field" id="journeyInputTools" type="text" maxlength="400" placeholder="ESP32, CAD, recycled material"></div>
+          </div>
+          <label class="field-label" for="journeyInputWeeks">Target duration</label>
+          <select class="text-field" id="journeyInputWeeks">
+            <option value="1">1 week</option><option value="2" selected>2 weeks</option><option value="3">3 weeks</option><option value="4">4 weeks</option><option value="6">6 weeks</option><option value="8">8 weeks</option><option value="12">12 weeks</option>
+          </select>
+          <label class="field-label" for="journeyInputMilestones">Milestones <span class="optional-label">One per line, 2–8</span></label>
+          <textarea class="text-field text-area" id="journeyInputMilestones" maxlength="700" rows="4" placeholder="Talk to potential users&#10;Sketch a solution and split the work&#10;Build and test a small prototype&#10;Demo the result and reflect" required></textarea>
+          <p class="form-message" id="journeyError" role="alert" hidden></p>
+          <button class="button button-primary button-full" type="submit">Create journey <span aria-hidden="true">↗</span></button>
+        </form>
+      </section>
+    </div>
+
+    <div class="overlay" id="skillModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="skillDialogTitle">
+        <button class="dialog-close" data-close="skillModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon growth-icon">↗</div><p class="eyebrow">SMALL STEPS ADD UP</p>
+        <h2 id="skillDialogTitle">Add a skill</h2>
+        <p class="dialog-description">Track skills you are learning for your next project or role.</p>
+        <form id="skillForm">
+          <label class="field-label" for="skillName">Skill</label>
+          <input class="text-field" id="skillName" type="text" maxlength="40" placeholder="e.g. PCB design" required>
+          <label class="field-label" for="skillLevel">Where are you now?</label>
+          <select class="text-field" id="skillLevel">
+            <option value="learning">Learning</option>
+            <option value="practicing">Practicing</option>
+            <option value="confident">Confident</option>
+          </select>
+          <p class="form-message" id="skillError" role="alert" hidden></p>
+          <button class="button button-primary button-full" type="submit">Add skill</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="overlay" id="projectModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="projectDialogTitle">
+        <button class="dialog-close" data-close="projectModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon growth-icon">⌘</div><p class="eyebrow">SHOW WHAT YOU CAN BUILD</p>
+        <h2 id="projectDialogTitle">Add a portfolio project</h2>
+        <p class="dialog-description">Capture a college, personal, or professional project and what it demonstrates.</p>
+        <form id="careerProjectForm">
+          <label class="field-label" for="careerProjectTitle">Project title</label>
+          <input class="text-field" id="careerProjectTitle" type="text" maxlength="80" placeholder="e.g. Smart irrigation controller" required>
+          <label class="field-label" for="careerProjectDescription">What did you build?</label>
+          <textarea class="text-field text-area" id="careerProjectDescription" maxlength="600" rows="3" placeholder="Describe the problem, your contribution, and what you learned."></textarea>
+          <label class="field-label" for="careerProjectTech">Tools and technologies <span class="optional-label">Comma separated</span></label>
+          <input class="text-field" id="careerProjectTech" type="text" maxlength="320" placeholder="C++, ESP32, KiCad">
+          <label class="field-label" for="careerProjectLink">Project link <span class="optional-label">Optional</span></label>
+          <input class="text-field" id="careerProjectLink" type="url" maxlength="300" placeholder="https://github.com/…">
+          <p class="form-message" id="careerProjectError" role="alert" hidden></p>
+          <button class="button button-primary button-full" type="submit">Save project</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="overlay" id="profileModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="profileDialogTitle">
+        <button class="dialog-close" data-close="profileModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon profile-icon">✳</div><p class="eyebrow">MAKE YOURSELF AT HOME</p>
+        <h2 id="profileDialogTitle">Your profile</h2>
+        <p class="dialog-description">Give your community a little more to know you by.</p>
+        <form id="profileForm"><label class="field-label" for="profileDisplayName">Display name</label><input class="text-field" id="profileDisplayName" type="text" maxlength="40" placeholder="What should people call you?"><label class="field-label" for="profileBio">A little about you</label><textarea class="text-field text-area" id="profileBio" maxlength="240" rows="3" placeholder="What are you building or learning?"></textarea><p class="form-message" id="profileError" role="alert" hidden></p><button class="button button-primary button-full" type="submit">Save profile <span aria-hidden="true">↗</span></button></form>
+      </section>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="/app.js" defer></script>
+  </body>
+</html>
