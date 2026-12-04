@@ -38,20 +38,6 @@
           <ul class="channel-list" id="communityList" aria-label="Communities"></ul>
         </section>
 
-        <section class="sidebar-section people-section">
-          <div class="section-heading">
-            <div class="section-heading-copy"><h2>Direct messages</h2><span class="section-hint">Tap a friend to chat</span></div>
-            <button class="icon-button small-icon" id="addFriendShortcut" type="button" aria-label="Add a friend" title="Add a friend">＋</button>
-          </div>
-          <ul class="people-list" id="friendsList" aria-label="Friends"></ul>
-          <p class="empty-list" id="friendsEmpty">Your connections will show up here.</p>
-        </section>
-
-        <section class="sidebar-section requests-section" id="requestsSection" hidden>
-          <div class="section-heading"><h2>Friend requests</h2><span class="count-pill" id="requestCount">0</span></div>
-          <ul class="request-list" id="requestsList"></ul>
-        </section>
-
         <div class="sidebar-bottom">
           <div class="user-card">
             <div class="avatar avatar-accent" id="myAvatar">?</div>
@@ -66,7 +52,10 @@
         <header class="topbar">
           <button class="icon-button mobile-menu" id="openSidebarBtn" type="button" aria-label="Open navigation">☰</button>
           <div class="breadcrumb"><span>Engineering hub</span><span class="breadcrumb-divider">/</span><strong id="breadcrumbCurrent">Overview</strong></div>
-          <div class="topbar-actions"><span class="presence-indicator"><i></i><strong id="presenceCount">0</strong> online</span></div>
+          <div class="topbar-actions">
+            <button class="button button-quiet people-menu-button" id="openPeoplePanelBtn" type="button" aria-label="Open friends and requests" aria-expanded="false">Friends</button>
+            <span class="presence-indicator"><i></i><strong id="presenceCount">0</strong> online</span>
+          </div>
         </header>
 
         <section class="welcome-view" id="welcomeView">
@@ -253,7 +242,22 @@
         </section>
       </main>
 
-      <aside class="details-panel" id="detailsPanel">
+      <div class="people-panel-backdrop" id="peoplePanelBackdrop" hidden></div>
+      <aside class="details-panel" id="detailsPanel" aria-label="Friends and requests">
+        <div class="people-panel-heading">
+          <div class="section-heading-copy"><h2>Direct messages</h2><span class="section-hint">Tap a friend to chat</span></div>
+          <div class="people-panel-actions">
+            <button class="icon-button small-icon" id="addFriendShortcut" type="button" aria-label="Add a friend" title="Add a friend">＋</button>
+            <button class="icon-button people-panel-close" id="closePeoplePanelBtn" type="button" aria-label="Close friends and requests">×</button>
+          </div>
+        </div>
+        <ul class="people-list" id="friendsList" aria-label="Friends"></ul>
+        <p class="empty-list" id="friendsEmpty">Your connections will show up here.</p>
+        <section class="sidebar-section requests-section" id="requestsSection" hidden>
+          <div class="section-heading"><h2>Friend requests</h2><span class="count-pill" id="requestCount">0</span></div>
+          <ul class="request-list" id="requestsList"></ul>
+        </section>
+        <div class="details-divider"></div>
         <div class="details-top">
           <span class="eyebrow">A LITTLE ABOUT US</span>
           <div class="detail-illustration" aria-hidden="true">

@@ -10,6 +10,8 @@
 
   const elements = {
     sidebar: document.getElementById('sidebar'),
+    detailsPanel: document.getElementById('detailsPanel'),
+    peoplePanelBackdrop: document.getElementById('peoplePanelBackdrop'),
     careerView: document.getElementById('careerView'),
     careerTargetRole: document.getElementById('careerTargetRole'),
     careerHeadline: document.getElementById('careerHeadline'),
@@ -817,6 +819,7 @@
     messages.forEach((message) => displayMessage(message));
     if (!messages.length) displaySystemMessage('This is the start of your conversation. Say hello!');
     elements.messageInput.focus();
+    closePeoplePanel();
     elements.sidebar.classList.remove('is-open');
   }
 
@@ -894,6 +897,20 @@
     document.getElementById('journeyError').hidden = true;
     document.getElementById('skillError').hidden = true;
     document.getElementById('careerProjectError').hidden = true;
+  }
+
+  function openPeoplePanel() {
+    if (!window.matchMedia('(max-width: 1120px)').matches) return;
+    elements.sidebar.classList.remove('is-open');
+    elements.detailsPanel.classList.add('is-open');
+    elements.peoplePanelBackdrop.hidden = false;
+    document.getElementById('openPeoplePanelBtn').setAttribute('aria-expanded', 'true');
+  }
+
+  function closePeoplePanel() {
+    elements.detailsPanel.classList.remove('is-open');
+    elements.peoplePanelBackdrop.hidden = true;
+    document.getElementById('openPeoplePanelBtn').setAttribute('aria-expanded', 'false');
   }
 
   async function sendMessage() {
@@ -1327,6 +1344,12 @@
   document.getElementById('welcomeCreateBtn').addEventListener('click', () => openModal('communityModal'));
   document.getElementById('addFriendBtn').addEventListener('click', () => openModal('friendModal'));
   document.getElementById('addFriendShortcut').addEventListener('click', () => openModal('friendModal'));
+  document.getElementById('openPeoplePanelBtn').addEventListener('click', openPeoplePanel);
+  document.getElementById('closePeoplePanelBtn').addEventListener('click', closePeoplePanel);
+  elements.peoplePanelBackdrop.addEventListener('click', closePeoplePanel);
+  window.addEventListener('resize', () => {
+    if (!window.matchMedia('(max-width: 1120px)').matches) closePeoplePanel();
+  });
   document.getElementById('welcomeFindBtn').addEventListener('click', () => openModal('friendModal'));
   document.getElementById('openProfileBtn').addEventListener('click', () => openModal('profileModal'));
   document.getElementById('careerBtn').addEventListener('click', openCareerStudio);
@@ -1335,7 +1358,10 @@
   document.getElementById('printCareerBtn').addEventListener('click', () => window.print());
   document.getElementById('homeBtn').addEventListener('click', showHome);
   document.getElementById('logoutBtn').addEventListener('click', () => signOut());
-  document.getElementById('openSidebarBtn').addEventListener('click', () => elements.sidebar.classList.add('is-open'));
+  document.getElementById('openSidebarBtn').addEventListener('click', () => {
+    closePeoplePanel();
+    elements.sidebar.classList.add('is-open');
+  });
   document.getElementById('closeSidebarBtn').addEventListener('click', () => elements.sidebar.classList.remove('is-open'));
 
   document.querySelectorAll('[data-close]').forEach((button) => {
@@ -1403,7 +1429,7 @@
       showToast(`Friend request from ${from}`, false, {
         label: 'View request',
         onClick: () => {
-          elements.sidebar.classList.add('is-open');
+          openPeoplePanel();
           const item = Array.from(elements.requestsList.children)
             .find((request) => request.dataset.requestFrom === from);
           if (item) item.scrollIntoView({ block: 'nearest' });
@@ -1420,7 +1446,7 @@
         showToast(`${from} accepted your request.`, false, {
           label: 'View friend',
           onClick: () => {
-            elements.sidebar.classList.add('is-open');
+            openPeoplePanel();
             const button = Array.from(elements.friendsList.querySelectorAll('[data-friend]'))
               .find((friend) => friend.dataset.friend === from);
             if (button) button.scrollIntoView({ block: 'nearest' });
