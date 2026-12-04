@@ -122,10 +122,24 @@
     return result;
   }
 
-  function showToast(message, isError = false) {
+  function showToast(message, isError = false, action = null) {
     const toast = document.createElement('div');
-    toast.className = `toast${isError ? ' is-error' : ''}`;
-    toast.textContent = message;
+    toast.className = `toast${isError ? ' is-error' : ''}${action ? ' has-action' : ''}`;
+    const text = document.createElement('span');
+    text.className = 'toast-message';
+    text.textContent = message;
+    toast.appendChild(text);
+    if (action) {
+      const button = document.createElement('button');
+      button.className = 'toast-action';
+      button.type = 'button';
+      button.textContent = action.label;
+      button.addEventListener('click', () => {
+        action.onClick();
+        toast.remove();
+      });
+      toast.appendChild(button);
+    }
     elements.toastRegion.appendChild(toast);
     window.setTimeout(() => toast.remove(), 4200);
   }
@@ -178,15 +192,26 @@
     const avatar = document.createElement('span');
     avatar.className = `person-avatar color-${Math.abs(friendId.charCodeAt(0)) % 4}`;
     avatar.textContent = createInitials(friendId);
-    const name = document.createElement('span');
+    const copy = document.createElement('span');
+    copy.className = 'person-copy';
+    const name = document.createElement('strong');
     name.className = 'person-name';
     name.textContent = friendId;
-    button.append(avatar, name);
+    const id = document.createElement('small');
+    id.className = 'person-id';
+    id.textContent = friendId;
+    const openIcon = document.createElement('span');
+    openIcon.className = 'person-open-icon';
+    openIcon.setAttribute('aria-hidden', 'true');
+    openIcon.textContent = '↗';
+    copy.append(name, id);
+    button.append(avatar, copy, openIcon);
+    button.title = `Open direct message with ${friendId}`;
+    button.setAttribute('aria-label', `Open direct message with ${friendId}`);
 
     try {
       const friend = await api(`/api/users/${encodeURIComponent(friendId)}`);
       name.textContent = getDisplayName(friendId, friend.profile);
-      button.title = friendId;
     } catch (error) {
       showToast(error.message, true);
     }
@@ -219,8 +244,10 @@
     profile.requests.forEach((requesterId) => {
       const item = document.createElement('li');
       item.className = 'request-item';
+      item.dataset.requestFrom = requesterId;
       const label = document.createElement('p');
-      label.textContent = `Request from ${requesterId}`;
+      label.textContent = requesterId;
+      label.title = `Friend request from ${requesterId}`;
       const actions = document.createElement('div');
       actions.className = 'request-actions';
       [['Accept', true], ['Decline', false]].forEach(([text, accept]) => {
@@ -1189,7 +1216,12 @@
         body: JSON.stringify({ from: button.dataset.respondTo, accept: button.dataset.accept === 'true' })
       });
       await loadProfile();
-      showToast(button.dataset.accept === 'true' ? 'You’re connected. Send them a hello!' : 'Friend request declined.');
+      if (button.dataset.accept === 'true') {
+        await openDirectMessage(button.dataset.respondTo);
+        showToast('You’re connected. Say hello!');
+      } else {
+        showToast('Friend request declined.');
+      }
     } catch (error) {
       showToast(error.message, true);
       button.disabled = false;
@@ -1325,9 +1357,21 @@
     if (state.mode === 'private' && state.friend === message.from) displayMessage(message, false);
     else showToast(`New message from ${message.from}`);
   });
-  state.socket.on('friend:request', ({ from }) => {
-    loadProfile().catch((error) => showToast(error.message, true));
-    showToast(`New friend request from ${from}`);
+  state.socket.on('friend:request', async ({ from }) => {
+    try {
+      await loadProfile();
+      showToast(`Friend request from ${from}`, false, {
+        label: 'View request',
+        onClick: () => {
+          elements.sidebar.classList.add('is-open');
+          const item = Array.from(elements.requestsList.children)
+            .find((request) => request.dataset.requestFrom === from);
+          if (item) item.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    } catch (error) {
+      showToast(error.message, true);
+    }
   });
   state.socket.on('friend:responded', ({ from, accept }) => {
     loadProfile().catch((error) => showToast(error.message, true));
