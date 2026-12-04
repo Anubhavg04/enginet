@@ -746,7 +746,18 @@
     elements.chatSubtitle.textContent = subtitle;
     elements.chatHeadingIcon.textContent = icon;
     elements.chatHeadingIcon.classList.toggle('is-direct', direct);
-    elements.chatHeaderMeta.textContent = meta;
+    elements.chatHeaderMeta.replaceChildren();
+    if (direct) {
+      const createCommunityButton = document.createElement('button');
+      createCommunityButton.className = 'button button-quiet direct-community-button';
+      createCommunityButton.type = 'button';
+      createCommunityButton.textContent = '＋ Community';
+      createCommunityButton.title = 'Create a public community your friend can join';
+      createCommunityButton.addEventListener('click', () => openModal('communityModal'));
+      elements.chatHeaderMeta.appendChild(createCommunityButton);
+    } else {
+      elements.chatHeaderMeta.textContent = meta;
+    }
     elements.breadcrumbCurrent.textContent = title;
     elements.contextText.textContent = direct
       ? 'This conversation is only visible to you and your friend.'
@@ -795,7 +806,7 @@
     const displayName = getDisplayName(friendId, friend.profile);
     showChatHeader({
       title: displayName,
-      subtitle: friend.profile && friend.profile.bio ? friend.profile.bio : 'Your private conversation',
+      subtitle: `EngiNet ID: ${friendId}`,
       icon: createInitials(displayName),
       direct: true,
       meta: 'Direct message'
@@ -1238,7 +1249,7 @@
         body: JSON.stringify({ name: input.value })
       });
       closeModal('communityModal');
-      showToast(`Community “${input.value.trim()}” is ready.`);
+      showToast(`Community “${input.value.trim()}” is ready. Friends can join it from Communities.`);
       await loadCommunities();
     } catch (error) {
       setFormError('communityError', error.message);
@@ -1373,9 +1384,25 @@
       showToast(error.message, true);
     }
   });
-  state.socket.on('friend:responded', ({ from, accept }) => {
-    loadProfile().catch((error) => showToast(error.message, true));
-    showToast(`${from} ${accept ? 'accepted' : 'declined'} your friend request.`);
+  state.socket.on('friend:responded', async ({ from, accept }) => {
+    try {
+      await loadProfile();
+      if (accept) {
+        showToast(`${from} accepted your request.`, false, {
+          label: 'View friend',
+          onClick: () => {
+            elements.sidebar.classList.add('is-open');
+            const button = Array.from(elements.friendsList.querySelectorAll('[data-friend]'))
+              .find((friend) => friend.dataset.friend === from);
+            if (button) button.scrollIntoView({ block: 'nearest' });
+          }
+        });
+      } else {
+        showToast(`${from} declined your friend request.`);
+      }
+    } catch (error) {
+      showToast(error.message, true);
+    }
   });
   state.socket.on('chat:error', (message) => showToast(message, true));
 
