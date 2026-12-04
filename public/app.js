@@ -748,6 +748,7 @@
     elements.chatSubtitle.textContent = subtitle;
     elements.chatHeadingIcon.textContent = icon;
     elements.chatHeadingIcon.classList.toggle('is-direct', direct);
+    elements.messages.classList.toggle('is-direct', direct);
     elements.chatHeaderMeta.replaceChildren();
     if (direct) {
       const createCommunityButton = document.createElement('button');
@@ -818,6 +819,8 @@
     if (version !== state.viewVersion) return;
     messages.forEach((message) => displayMessage(message));
     if (!messages.length) displaySystemMessage('This is the start of your conversation. Say hello!');
+    elements.sidebar.scrollTop = 0;
+    elements.detailsPanel.scrollTop = 0;
     elements.messageInput.focus();
     closePeoplePanel();
     elements.sidebar.classList.remove('is-open');
@@ -900,7 +903,7 @@
   }
 
   function openPeoplePanel() {
-    if (!window.matchMedia('(max-width: 1120px)').matches) return;
+    if (!window.matchMedia('(max-width: 960px)').matches) return;
     elements.sidebar.classList.remove('is-open');
     elements.detailsPanel.classList.add('is-open');
     elements.peoplePanelBackdrop.hidden = false;
@@ -1348,7 +1351,7 @@
   document.getElementById('closePeoplePanelBtn').addEventListener('click', closePeoplePanel);
   elements.peoplePanelBackdrop.addEventListener('click', closePeoplePanel);
   window.addEventListener('resize', () => {
-    if (!window.matchMedia('(max-width: 1120px)').matches) closePeoplePanel();
+    if (!window.matchMedia('(max-width: 960px)').matches) closePeoplePanel();
   });
   document.getElementById('welcomeFindBtn').addEventListener('click', () => openModal('friendModal'));
   document.getElementById('openProfileBtn').addEventListener('click', () => openModal('profileModal'));
