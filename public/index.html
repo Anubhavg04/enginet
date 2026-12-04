@@ -125,7 +125,7 @@
           <p class="directory-status" id="directoryStatus" role="status">Loading communities…</p>
         </div>
 
-        <section class="public-preview" id="communityPreview" aria-live="polite">
+        <section class="public-preview" id="communityPreview" aria-live="polite" data-clarity-mask="True">
           <header class="preview-header">
             <div class="preview-community-icon">#</div>
             <div><p class="eyebrow">COMMUNITY PREVIEW</p><h3 id="previewTitle">Choose a community</h3></div>
@@ -182,8 +182,23 @@
     <footer class="public-footer public-shell">
       <a class="brand" href="/" aria-label="EngiNet home"><span class="brand-mark">e</span><span>enginet<span class="brand-period">.</span></span></a>
       <span>A community for people who build.</span>
+      <button class="analytics-settings-link" id="analyticsSettings" type="button" hidden>Analytics settings</button>
       <a href="/auth.html">Create your free ID <span aria-hidden="true">↗</span></a>
     </footer>
+    <aside class="analytics-consent" id="analyticsConsent" aria-labelledby="analyticsConsentTitle" aria-describedby="analyticsConsentDescription" hidden>
+      <div>
+        <p class="analytics-consent-title" id="analyticsConsentTitle">Help improve EngiNet</p>
+        <p class="analytics-consent-description" id="analyticsConsentDescription">With your permission, Microsoft Clarity may record interactions and session playback—such as clicks, scrolling, and visible page layout—on this public page so we can improve it. Community preview content is masked. Clarity does not run on sign-in or workspace pages. You can change your choice anytime in Analytics settings.</p>
+        <a href="https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-data" target="_blank" rel="noopener noreferrer">About Microsoft Clarity</a>
+      </div>
+      <div class="analytics-consent-actions">
+        <button class="button button-secondary" id="rejectAnalytics" type="button">Reject</button>
+        <button class="button button-primary" id="acceptAnalytics" type="button">Allow analytics</button>
+      </div>
+      <p class="analytics-consent-status" id="analyticsConsentStatus" role="status" aria-live="polite"></p>
+    </aside>
+    <script src="/clarity-config.js" defer></script>
+    <script src="/clarity-consent.js" defer></script>
     <script src="/landing.js" defer></script>
   </body>
 </html>

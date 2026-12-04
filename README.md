@@ -95,3 +95,15 @@ Hosted PostgreSQL is now the production storage path; JSON remains for local dev
 The public landing page at `/` offers read-only community previews. Account creation and sign-in are at `/auth.html`; posting, friend requests, and direct messages remain account-only. Accounts do not require email, so users must save their ID and password: there is no password-reset flow.
 
 On signup, users can keep the suggested community ID or type their own. IDs are 3–24 letters/numbers with single hyphens between groups; matching is case-insensitive, and the database enforces uniqueness so an existing ID cannot be claimed again. Passwords must be at least 6 characters and include a letter, number, and special character; inputs are limited to 72 UTF-8 bytes to match bcrypt's effective input limit.
+
+## Optional Microsoft Clarity analytics
+
+Clarity is optional and is disabled unless `CLARITY_PROJECT_ID` is configured. When enabled, the consent prompt appears only on the public landing page. Clarity loads only after a visitor accepts analytics; visitors can reject or change their choice later using the landing-page **Analytics settings** control. Community preview content is masked, and no Clarity script is included on sign-in or workspace pages.
+
+To enable it:
+
+1. In Microsoft Clarity, open your project and copy its Project ID from **Settings → Setup**. In the project's cookie settings, turn off setting cookies by default so the consent signal controls analytics storage.
+2. In Render, open the EngiNet web service's **Environment** settings and add `CLARITY_PROJECT_ID` with that ID. Do not put the value in GitHub. Redeploy or wait for the service to restart.
+3. Visit the public landing page in a fresh browser session and choose **Allow analytics**. Check Clarity after it has had time to process visits. Selecting **Reject** should leave Clarity unloaded.
+
+This site integration is intended for an adult (18+) audience. Microsoft advises against using Clarity on sites targeting people under 18. Review Microsoft's [consent mode](https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode) and [masking guidance](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-masking); the app masks its community preview content, but keep private or sensitive information off the public landing page.

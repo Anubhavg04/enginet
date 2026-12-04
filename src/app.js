@@ -24,6 +24,16 @@ function createApp(io, userSockets) {
   }
   app.disable('x-powered-by');
   app.use(express.json({ limit: '32kb' }));
+  const clarityProjectId = process.env.CLARITY_PROJECT_ID || '';
+  if (clarityProjectId && !/^[A-Za-z0-9]{1,64}$/.test(clarityProjectId)) {
+    throw new Error('CLARITY_PROJECT_ID must contain only letters and numbers.');
+  }
+  app.get('/clarity-config.js', (req, res) => {
+    res.set('Cache-Control', 'no-store');
+    res.type('application/javascript').send(
+      `window.ENGINET_CLARITY_PROJECT_ID = ${JSON.stringify(clarityProjectId || null)};`
+    );
+  });
   app.use(express.static(path.join(__dirname, '..', 'public'), {
     etag: true,
     maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0
