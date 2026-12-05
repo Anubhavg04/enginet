@@ -239,8 +239,10 @@
       item.appendChild(button);
       elements.friendsList.appendChild(item);
     });
+    elements.friendsList.scrollTop = 0;
 
     elements.requestsList.replaceChildren();
+    elements.requestsList.scrollTop = 0;
     elements.requestsSection.hidden = profile.requests.length === 0;
     elements.requestCount.textContent = String(profile.requests.length);
     profile.requests.forEach((requesterId) => {
@@ -821,6 +823,7 @@
     if (!messages.length) displaySystemMessage('This is the start of your conversation. Say hello!');
     elements.sidebar.scrollTop = 0;
     elements.detailsPanel.scrollTop = 0;
+    elements.friendsList.scrollTop = 0;
     elements.messageInput.focus();
     closePeoplePanel();
     elements.sidebar.classList.remove('is-open');
