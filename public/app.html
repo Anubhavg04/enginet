@@ -28,6 +28,7 @@
           <button class="nav-link" id="homeBtn" type="button"><span class="nav-icon">⌂</span> Home <span class="nav-shortcut">⌘ 1</span></button>
           <button class="nav-link" id="careerBtn" type="button"><span class="nav-icon">↗</span> Career Studio</button>
           <button class="nav-link" id="addFriendBtn" type="button"><span class="nav-icon">＋</span> Find people</button>
+          <button class="nav-link" id="openAdminBtn" type="button" hidden><span class="nav-icon">⚙</span> Admin dashboard</button>
         </nav>
 
         <section class="sidebar-section">
@@ -39,6 +40,9 @@
         </section>
 
         <div class="sidebar-bottom">
+          <button class="feedback-launch" id="openFeedbackBtn" type="button">
+            <span aria-hidden="true">✦</span> Send feedback
+          </button>
           <div class="user-card">
             <div class="avatar avatar-accent" id="myAvatar">?</div>
             <div class="user-identity"><strong id="myDisplayName">Member</strong><span id="myIdLabel">Loading ID…</span></div>
@@ -392,6 +396,57 @@
         <h2 id="profileDialogTitle">Your profile</h2>
         <p class="dialog-description">Give your community a little more to know you by.</p>
         <form id="profileForm"><label class="field-label" for="profileDisplayName">Display name</label><input class="text-field" id="profileDisplayName" type="text" maxlength="40" placeholder="What should people call you?"><label class="field-label" for="profileBio">A little about you</label><textarea class="text-field text-area" id="profileBio" maxlength="240" rows="3" placeholder="What are you building or learning?"></textarea><p class="form-message" id="profileError" role="alert" hidden></p><button class="button button-primary button-full" type="submit">Save profile <span aria-hidden="true">↗</span></button></form>
+      </section>
+    </div>
+
+    <div class="overlay" id="feedbackModal" hidden>
+      <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="feedbackDialogTitle">
+        <button class="dialog-close" data-close="feedbackModal" type="button" aria-label="Close">×</button>
+        <div class="dialog-icon">✦</div>
+        <p class="eyebrow">HELP MAKE ENGINET BETTER</p>
+        <h2 id="feedbackDialogTitle">Share feedback</h2>
+        <p class="dialog-description">Report a problem, suggest an improvement, or tell us what’s working.</p>
+        <form id="feedbackForm">
+          <label class="field-label" for="feedbackType">Feedback type</label>
+          <select class="text-field" id="feedbackType" required>
+            <option value="bug">Report a problem</option>
+            <option value="idea">Suggest an idea</option>
+            <option value="other">Something else</option>
+          </select>
+          <label class="field-label" for="feedbackSummary">Short summary</label>
+          <input class="text-field" id="feedbackSummary" type="text" minlength="3" maxlength="100" placeholder="What should we know?" required>
+          <label class="field-label" for="feedbackDetails">Details</label>
+          <textarea class="text-field text-area feedback-details" id="feedbackDetails" minlength="10" maxlength="1200" placeholder="What happened, or what would you like to see?" required></textarea>
+          <p class="feedback-context" id="feedbackContext"></p>
+          <p class="feedback-privacy-note">Your EngiNet ID is attached so we can follow up. Please don’t include private chat messages.</p>
+          <p class="form-message" id="feedbackError" role="alert" hidden></p>
+          <button class="button button-primary button-full" id="feedbackSubmitBtn" type="submit">Send feedback</button>
+        </form>
+      </section>
+    </div>
+
+    <div class="overlay" id="adminModal" hidden>
+      <section class="dialog admin-dialog" role="dialog" aria-modal="true" aria-labelledby="adminDialogTitle">
+        <button class="dialog-close" data-close="adminModal" type="button" aria-label="Close">×</button>
+        <p class="eyebrow">PRIVATE ADMIN VIEW</p>
+        <h2 id="adminDialogTitle">Feedback inbox</h2>
+        <p class="dialog-description">Only your configured EngiNet account can access these reports.</p>
+        <div class="admin-stats" aria-label="EngiNet statistics">
+          <article class="admin-stat">
+            <span>Registered IDs</span>
+            <strong id="adminRegisteredCount">—</strong>
+            <small>Accounts created; not unique people</small>
+          </article>
+          <article class="admin-stat">
+            <span>Feedback reports</span>
+            <strong id="adminFeedbackCount">—</strong>
+            <small>All submitted reports</small>
+          </article>
+        </div>
+        <p class="form-message" id="adminError" role="alert" hidden></p>
+        <p class="admin-load-message" id="adminLoadMessage" role="status">Loading feedback…</p>
+        <div class="admin-feedback-list" id="adminFeedbackList"></div>
+        <button class="button button-secondary button-full" id="loadMoreAdminFeedbackBtn" type="button" hidden>Load more reports</button>
       </section>
     </div>
 

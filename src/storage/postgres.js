@@ -166,6 +166,21 @@ async function initializeStorage() {
       expires_at TIMESTAMPTZ NOT NULL
     );
     CREATE INDEX IF NOT EXISTS app_sessions_expiry_idx ON app_sessions (expires_at);
+    CREATE TABLE IF NOT EXISTS feedback_reports (
+      id TEXT PRIMARY KEY,
+      user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+      type TEXT NOT NULL CHECK (type IN ('bug', 'idea', 'other')),
+      summary TEXT NOT NULL,
+      details TEXT NOT NULL,
+      current_view TEXT NOT NULL DEFAULT '',
+      viewport TEXT NOT NULL DEFAULT '',
+      status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'in_progress', 'resolved')),
+      created_at BIGINT NOT NULL
+    );
+    ALTER TABLE feedback_reports
+      ADD COLUMN IF NOT EXISTS status TEXT NOT NULL DEFAULT 'new';
+    CREATE INDEX IF NOT EXISTS feedback_reports_recent_idx
+      ON feedback_reports (created_at DESC);
     CREATE TABLE IF NOT EXISTS app_migrations (
       migration_id TEXT PRIMARY KEY,
       completed_at TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -706,6 +721,69 @@ async function saveCareerProfile(userId, profile) {
   return result.rows[0].profile;
 }
 
+async function createFeedback(feedback) {
+  await pool.query(
+    `INSERT INTO feedback_reports
+       (id, user_id, type, summary, details, current_view, viewport, status, created_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
+    [
+      feedback.id, feedback.userId, feedback.type, feedback.summary, feedback.details,
+      feedback.currentView, feedback.viewport, feedback.status, feedback.createdAt
+    ]
+  );
+}
+
+async function getAdminOverview(limit, offset) {
+  const [usersResult, countResult, feedbackResult] = await Promise.all([
+    pool.query('SELECT COUNT(*) AS count FROM users'),
+    pool.query('SELECT COUNT(*) AS count FROM feedback_reports'),
+    pool.query(
+      `SELECT id, user_id, type, summary, details, current_view, viewport, status, created_at
+       FROM feedback_reports
+       ORDER BY created_at DESC
+       LIMIT $1 OFFSET $2`,
+      [limit, offset]
+    )
+  ]);
+  return {
+    registeredCount: Number(usersResult.rows[0].count),
+    feedbackCount: Number(countResult.rows[0].count),
+    feedback: feedbackResult.rows.map((row) => ({
+      id: row.id,
+      userId: row.user_id,
+      type: row.type,
+      summary: row.summary,
+      details: row.details,
+      currentView: row.current_view,
+      viewport: row.viewport,
+      status: row.status,
+      createdAt: Number(row.created_at)
+    }))
+  };
+}
+
+async function updateFeedbackStatus(feedbackId, status) {
+  const result = await pool.query(
+    `UPDATE feedback_reports SET status = $2
+     WHERE id = $1
+     RETURNING id, user_id, type, summary, details, current_view, viewport, status, created_at`,
+    [feedbackId, status]
+  );
+  const row = result.rows[0];
+  if (!row) return null;
+  return {
+    id: row.id,
+    userId: row.user_id,
+    type: row.type,
+    summary: row.summary,
+    details: row.details,
+    currentView: row.current_view,
+    viewport: row.viewport,
+    status: row.status,
+    createdAt: Number(row.created_at)
+  };
+}
+
 async function createSession(tokenHash, userId, expiresAt) {
   await pool.query(
     'INSERT INTO app_sessions (token_hash, user_id, expires_at) VALUES ($1, $2, $3)',
@@ -766,7 +844,10 @@ module.exports = {
   completeBuildJourney,
   completeBuildJourneyMilestone,
   createBuildJourney,
+  createFeedback,
+  getAdminOverview,
   sendFriendRequest,
+  updateFeedbackStatus,
   updateCommunityTaskStatus,
   updateProfile,
   userExists

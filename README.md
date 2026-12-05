@@ -13,6 +13,7 @@ EngiNet is a lightweight community workspace for engineers. It takes the anonymo
 - Send and respond to friend requests by community ID.
 - Start private conversations with accepted friends. Direct-message history is persisted.
 - Set a display name and short profile bio.
+- Send a private, authenticated feedback report from the workspace; reports include only the selected view and screen size, not message content.
 - See the total number of connected members.
 
 ## Run locally
@@ -58,6 +59,8 @@ enginet/
 - `services/tasks.js` — community task creation and status transitions.
 - `services/journeys.js` — build-journey validation, team membership, milestones, build logs, and completion rules.
 - `services/growth.js` — private career-profile validation and persistence actions.
+- `services/feedback.js` — validates authenticated feedback reports before storing them.
+- `services/admin.js` — owner-only feedback review and account-count actions.
 - `services/sessions.js` — hashed session-token storage with a 30-day expiry (PostgreSQL in production; in-memory for local JSON development).
 - `routes/` — validate the current session, invoke services, and return HTTP responses.
 - `realtime/` — authenticate sockets, authorize chat actions, and broadcast messages and presence.
@@ -83,12 +86,32 @@ The migration command requires the local `data/users.json`, `communities.json`, 
 
 Career Studio data is private to the signed-in account and is never included in public profile responses. Portfolio links are restricted to HTTP(S), and the print action uses the browser's print dialog so users can save a local PDF copy.
 
+Feedback reports are stored locally in `data/feedback.json` or in PostgreSQL's private `feedback_reports` table. The admin dashboard displays reports and the total number of registered IDs; this count is accounts, not verified unique people. Admin access uses the normal EngiNet login, with the account ID allowlisted through the `ADMIN_USER_IDS` environment variable. Set it in the local shell before `npm start` and in Render's private environment settings; separate admin credentials are not used. Keep the ID out of source code. The admin API verifies access server-side and returns no-store responses; other accounts receive a forbidden response.
+
+To run locally as the configured admin in PowerShell:
+
+```powershell
+$env:ADMIN_USER_IDS = 'your-enginet-id'
+npm start
+```
+
+For production, add `ADMIN_USER_IDS` to the Render service's environment settings and redeploy. Multiple admin IDs can be separated by commas. To review reports directly in PostgreSQL, use a private database session:
+
+```sql
+SELECT id, user_id, type, summary, details, current_view, viewport, created_at
+FROM feedback_reports
+ORDER BY created_at DESC
+LIMIT 100;
+```
+
+Feedback submission is limited to five reports per client IP per hour using in-memory rate-limit state.
+
 ## Backups and recovery
 
 - Enable the database provider's automated backups and point-in-time recovery; set retention in the provider dashboard. This remains the primary production recovery option.
 - For an additional manual dump, configure `DATABASE_URL` and run `npm run db:backup`. It calls PostgreSQL's `pg_dump` (which must be installed and available on `PATH`) and writes a timestamped custom-format dump under `backups/`. Keep these backups in protected off-host storage; this local folder is not a backup service.
 - Restore a custom-format dump into a new or intentionally selected database with `pg_restore --no-owner --no-acl --dbname="$env:DATABASE_URL" .\backups\postgres-2025-01-31T12-30-45-123Z.dump` in PowerShell, or `pg_restore --no-owner --no-acl --dbname="$DATABASE_URL" backups/postgres-2025-01-31T12-30-45-123Z.dump` in a POSIX shell, replacing the example filename with your dump. Verify the target carefully before restoring because restore may modify existing database objects.
-- The database and dump contain password hashes and private messages. Restrict access, use TLS for hosted connections, and never commit `.env`, `data/*.json`, or backup files.
+- The database and dump contain password hashes, private messages, and private feedback reports. Restrict access, use TLS for hosted connections, and never commit `.env`, `data/*.json`, or backup files.
 
 Hosted PostgreSQL is now the production storage path; JSON remains for local development. No hosted database has been configured or verified by this repository change. A successful response from `/health` reports the active storage mode.
 

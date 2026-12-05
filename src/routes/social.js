@@ -3,7 +3,18 @@ const messagesService = require('../services/messages');
 const sessions = require('../services/sessions');
 const socialService = require('../services/social');
 const growthService = require('../services/growth');
+const feedbackService = require('../services/feedback');
+const adminConfig = require('../config/admin');
 const { normalizeCommunityId } = require('../services/identifiers');
+const { rateLimit } = require('express-rate-limit');
+
+const feedbackLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  limit: 5,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: { error: 'You have sent several feedback reports recently. Please try again later.' }
+});
 
 function getToken(req) {
   return (req.body && req.body.token) || req.query.token || req.get('x-enginet-token');
@@ -22,7 +33,8 @@ module.exports = function createSocialRouter(io, userSockets) {
     try {
       const userId = await requireUser(req, res);
       if (!userId) return;
-      res.json(await socialService.getProfile(userId));
+      const profile = await socialService.getProfile(userId);
+      res.json(Object.assign(profile, { isAdmin: adminConfig.isAdmin(userId) }));
     } catch (error) {
       next(error);
     }
@@ -62,6 +74,16 @@ module.exports = function createSocialRouter(io, userSockets) {
       const userId = await requireUser(req, res);
       if (!userId) return;
       res.json(await growthService.saveCareerProfile(userId, req.body));
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.post('/feedback', feedbackLimiter, async (req, res, next) => {
+    try {
+      const userId = await requireUser(req, res);
+      if (!userId) return;
+      res.status(201).json(await feedbackService.submitFeedback(userId, req.body));
     } catch (error) {
       next(error);
     }

@@ -1,6 +1,7 @@
 const path = require('path');
 const express = require('express');
 const authRoutes = require('./routes/auth');
+const createAdminRouter = require('./routes/admin');
 const createCommunitiesRouter = require('./routes/communities');
 const createSocialRouter = require('./routes/social');
 const storage = require('./config/storage');
@@ -48,6 +49,7 @@ function createApp(io, userSockets) {
     }
   });
   app.use('/api', authRoutes);
+  app.use('/api/admin', createAdminRouter());
   app.use('/api/communities', createCommunitiesRouter(io));
   app.use('/api', createSocialRouter(io, userSockets));
 

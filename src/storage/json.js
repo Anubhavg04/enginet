@@ -9,7 +9,8 @@ const files = {
   conversations: path.join(dataDirectory, 'conversations.json'),
   tasks: path.join(dataDirectory, 'tasks.json'),
   careerProfiles: path.join(dataDirectory, 'career-profiles.json'),
-  buildJourneys: path.join(dataDirectory, 'build-journeys.json')
+  buildJourneys: path.join(dataDirectory, 'build-journeys.json'),
+  feedback: path.join(dataDirectory, 'feedback.json')
 };
 
 const defaultCommunities = [
@@ -41,7 +42,8 @@ function initializeStorage() {
     conversations: {},
     tasks: {},
     careerProfiles: {},
-    buildJourneys: {}
+    buildJourneys: {},
+    feedback: []
   };
   Object.keys(files).forEach((key) => {
     if (!fs.existsSync(files[key])) {
@@ -325,6 +327,36 @@ async function saveCareerProfile(userId, profile) {
   return profile;
 }
 
+async function createFeedback(feedback) {
+  const entries = readData('feedback');
+  entries.push(feedback);
+  writeData('feedback', entries);
+}
+
+async function getAdminOverview(limit, offset) {
+  const users = readData('users');
+  const entries = readData('feedback');
+  const feedback = entries
+    .slice()
+    .sort((first, second) => Number(second.createdAt) - Number(first.createdAt))
+    .slice(offset, offset + limit)
+    .map((entry) => Object.assign({}, entry, { status: entry.status || 'new' }));
+  return {
+    registeredCount: Object.keys(users).length,
+    feedbackCount: entries.length,
+    feedback
+  };
+}
+
+async function updateFeedbackStatus(feedbackId, status) {
+  const entries = readData('feedback');
+  const feedback = entries.find((entry) => entry.id === feedbackId);
+  if (!feedback) return null;
+  feedback.status = status;
+  writeData('feedback', entries);
+  return feedback;
+}
+
 async function createSession(tokenHash, userId, expiresAt) {
   sessions.set(tokenHash, { userId, expiresAt: expiresAt.getTime() });
 }
@@ -374,6 +406,9 @@ module.exports = {
   completeBuildJourney,
   completeBuildJourneyMilestone,
   createBuildJourney,
+  createFeedback,
+  getAdminOverview,
+  updateFeedbackStatus,
   sendFriendRequest,
   updateCommunityTaskStatus,
   updateProfile,

@@ -29,6 +29,12 @@
     resumeSkillsSection: document.getElementById('resumeSkillsSection'),
     resumeProjectsSection: document.getElementById('resumeProjectsSection'),
     communityList: document.getElementById('communityList'),
+    adminFeedbackList: document.getElementById('adminFeedbackList'),
+    adminRegisteredCount: document.getElementById('adminRegisteredCount'),
+    adminFeedbackCount: document.getElementById('adminFeedbackCount'),
+    adminError: document.getElementById('adminError'),
+    adminLoadMessage: document.getElementById('adminLoadMessage'),
+    loadMoreAdminFeedbackBtn: document.getElementById('loadMoreAdminFeedbackBtn'),
     friendsList: document.getElementById('friendsList'),
     friendsEmpty: document.getElementById('friendsEmpty'),
     requestsSection: document.getElementById('requestsSection'),
@@ -88,6 +94,10 @@
   const state = {
     socket: null,
     profile: { displayName: '', bio: '' },
+    isAdmin: false,
+    adminOffset: 0,
+    adminFeedbackCount: 0,
+    adminLoading: false,
     mode: null,
     community: null,
     friend: null,
@@ -140,6 +150,7 @@
         action.onClick();
         toast.remove();
       });
+
       toast.appendChild(button);
     }
     elements.toastRegion.appendChild(toast);
@@ -222,6 +233,8 @@
 
   async function loadProfile() {
     const profile = await api('/api/me');
+    state.isAdmin = profile.isAdmin === true;
+    document.getElementById('openAdminBtn').hidden = !state.isAdmin;
     state.profile = profile.profile || { displayName: '', bio: '' };
     elements.myIdLabel.textContent = profile.id;
     const displayName = getDisplayName(profile.id, state.profile);
@@ -525,6 +538,109 @@
   async function loadCareerProfile() {
     state.careerProfile = await api('/api/growth');
     renderCareerStudio();
+  }
+
+  function createAdminFeedbackCard(report) {
+    const card = document.createElement('article');
+    card.className = 'admin-feedback-card';
+    const header = document.createElement('div');
+    header.className = 'admin-feedback-header';
+    const type = document.createElement('span');
+    type.className = 'admin-feedback-type';
+    type.textContent = ({ bug: 'Bug report', idea: 'Idea', other: 'Other' })[report.type] || 'Feedback';
+    const date = document.createElement('time');
+    const timestamp = new Date(Number(report.createdAt));
+    date.textContent = Number.isNaN(timestamp.getTime()) ? 'Date unavailable' : timestamp.toLocaleString();
+    if (!Number.isNaN(timestamp.getTime())) date.dateTime = timestamp.toISOString();
+    header.append(type, date);
+
+    const summary = document.createElement('h3');
+    summary.className = 'admin-feedback-summary';
+    summary.textContent = report.summary;
+    const details = document.createElement('p');
+    details.className = 'admin-feedback-details';
+    details.textContent = report.details;
+
+    const metadata = document.createElement('p');
+    metadata.className = 'admin-feedback-metadata';
+    const submittedBy = report.userId || 'Account no longer available';
+    const context = [report.currentView, report.viewport].filter(Boolean).join(' · ');
+    metadata.textContent = context ? `From ${submittedBy} · ${context}` : `From ${submittedBy}`;
+
+    const statusLabel = document.createElement('label');
+    statusLabel.className = 'admin-feedback-status-label';
+    statusLabel.textContent = 'Status';
+    const status = document.createElement('select');
+    status.className = 'text-field admin-feedback-status';
+    status.dataset.feedbackId = report.id;
+    status.dataset.status = report.status || 'new';
+    status.setAttribute('aria-label', `Status for ${report.summary}`);
+    [
+      ['new', 'New'],
+      ['in_progress', 'In progress'],
+      ['resolved', 'Resolved']
+    ].forEach(([value, label]) => {
+      const option = document.createElement('option');
+      option.value = value;
+      option.textContent = label;
+      status.appendChild(option);
+    });
+    status.value = report.status || 'new';
+    statusLabel.appendChild(status);
+    card.append(header, summary, details, metadata, statusLabel);
+    return card;
+  }
+
+  async function loadAdminOverview(reset = false) {
+    if (state.adminLoading) return;
+    elements.adminError.hidden = true;
+    if (reset) {
+      state.adminOffset = 0;
+      elements.adminFeedbackList.replaceChildren();
+    }
+    state.adminLoading = true;
+    elements.adminLoadMessage.hidden = false;
+    elements.adminLoadMessage.textContent = 'Loading feedback…';
+    elements.loadMoreAdminFeedbackBtn.disabled = true;
+    try {
+      const result = await api(`/api/admin/overview?limit=25&offset=${state.adminOffset}`);
+      elements.adminRegisteredCount.textContent = result.registeredCount.toLocaleString();
+      elements.adminFeedbackCount.textContent = result.feedbackCount.toLocaleString();
+      state.adminFeedbackCount = result.feedbackCount;
+      result.feedback.forEach((report) => {
+        elements.adminFeedbackList.appendChild(createAdminFeedbackCard(report));
+      });
+      state.adminOffset += result.feedback.length;
+      elements.loadMoreAdminFeedbackBtn.hidden = state.adminOffset >= state.adminFeedbackCount;
+      elements.adminLoadMessage.textContent = state.adminFeedbackCount
+        ? ''
+        : 'No feedback reports yet.';
+      elements.adminLoadMessage.hidden = Boolean(state.adminFeedbackCount);
+    } catch (error) {
+      setFormError('adminError', error.message);
+      elements.adminLoadMessage.hidden = true;
+    } finally {
+      state.adminLoading = false;
+      elements.loadMoreAdminFeedbackBtn.disabled = false;
+    }
+  }
+
+  async function updateAdminFeedbackStatus(select) {
+    const previousStatus = select.dataset.status;
+    select.disabled = true;
+    try {
+      await api(`/api/admin/feedback/${encodeURIComponent(select.dataset.feedbackId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status: select.value })
+      });
+      select.dataset.status = select.value;
+      showToast('Feedback status updated.');
+    } catch (error) {
+      select.value = previousStatus;
+      showToast(error.message, true);
+    } finally {
+      select.disabled = false;
+    }
   }
 
   async function saveCareerProfile(profile) {
@@ -903,6 +1019,7 @@
     document.getElementById('journeyError').hidden = true;
     document.getElementById('skillError').hidden = true;
     document.getElementById('careerProjectError').hidden = true;
+    document.getElementById('feedbackError').hidden = true;
   }
 
   function openPeoplePanel() {
@@ -1346,6 +1463,31 @@
     }
   });
 
+  document.getElementById('feedbackForm').addEventListener('submit', async (event) => {
+    event.preventDefault();
+    setFormError('feedbackError', '');
+    const submitButton = document.getElementById('feedbackSubmitBtn');
+    submitButton.disabled = true;
+    try {
+      await api('/api/feedback', {
+        method: 'POST',
+        body: JSON.stringify({
+          type: document.getElementById('feedbackType').value,
+          summary: document.getElementById('feedbackSummary').value,
+          details: document.getElementById('feedbackDetails').value,
+          currentView: elements.breadcrumbCurrent.textContent.trim(),
+          viewport: `${window.innerWidth}x${window.innerHeight}`
+        })
+      });
+      closeModal('feedbackModal');
+      showToast('Thanks for helping make EngiNet better.');
+    } catch (error) {
+      setFormError('feedbackError', error.message);
+    } finally {
+      submitButton.disabled = false;
+    }
+  });
+
   document.getElementById('createCommunityBtn').addEventListener('click', () => openModal('communityModal'));
   document.getElementById('welcomeCreateBtn').addEventListener('click', () => openModal('communityModal'));
   document.getElementById('addFriendBtn').addEventListener('click', () => openModal('friendModal'));
@@ -1358,6 +1500,23 @@
   });
   document.getElementById('welcomeFindBtn').addEventListener('click', () => openModal('friendModal'));
   document.getElementById('openProfileBtn').addEventListener('click', () => openModal('profileModal'));
+  document.getElementById('openAdminBtn').addEventListener('click', () => {
+    if (!state.isAdmin) return;
+    openModal('adminModal');
+    document.querySelector('#adminModal .dialog-close').focus();
+    loadAdminOverview(true);
+  });
+  elements.loadMoreAdminFeedbackBtn.addEventListener('click', () => loadAdminOverview());
+  elements.adminFeedbackList.addEventListener('change', (event) => {
+    const select = event.target.closest('[data-feedback-id]');
+    if (select) updateAdminFeedbackStatus(select);
+  });
+  document.getElementById('openFeedbackBtn').addEventListener('click', () => {
+    const view = elements.breadcrumbCurrent.textContent.trim();
+    document.getElementById('feedbackContext').textContent =
+      `Context included: ${view} · ${window.innerWidth} × ${window.innerHeight}`;
+    openModal('feedbackModal');
+  });
   document.getElementById('careerBtn').addEventListener('click', openCareerStudio);
   document.getElementById('addSkillBtn').addEventListener('click', () => openModal('skillModal'));
   document.getElementById('addProjectBtn').addEventListener('click', () => openModal('projectModal'));

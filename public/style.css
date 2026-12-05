@@ -19,9 +19,9 @@
 
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--page); color: var(--text); }
-button, input, textarea { font: inherit; }
+button, input, select, textarea { font: inherit; }
 button { color: inherit; }
-button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 [hidden] { display: none !important; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
@@ -137,6 +137,9 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .request-actions button { min-height: 32px; flex: 1; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: #292c35; color: var(--text); font-size: 10px; cursor: pointer; }
 .request-actions .accept-request { border-color: #526637; background: #333e27; color: #d5f49e; }
 .sidebar-bottom { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--line-soft); }
+.feedback-launch { display: flex; width: 100%; align-items: center; gap: 9px; padding: 8px 7px 12px; border: 0; background: transparent; color: #a7aab7; font-size: 11px; text-align: left; cursor: pointer; }
+.feedback-launch span { color: var(--accent); font-size: 14px; }
+.feedback-launch:hover { color: var(--text); }
 .user-card { display: flex; align-items: center; gap: 9px; padding: 5px 4px 11px; }
 .avatar-accent { width: 31px; height: 31px; border-radius: 9px; background: #414f2c; color: var(--accent); font-size: 12px; }
 .user-identity { flex: 1; }
@@ -400,6 +403,28 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .dialog-description { margin: 8px 0 18px; color: #9295a2; font-size: 12px; line-height: 1.6; }
 .dialog form .field-label:first-child { margin-top: 0; }
 .text-area { min-height: 76px; resize: vertical; }
+.feedback-details { min-height: 106px; }
+.feedback-context { margin: 11px 0 0; color: #8e929e; font-size: 10px; }
+.feedback-privacy-note { margin: 8px 0 0; color: #777b89; font-size: 10px; line-height: 1.5; }
+.admin-dialog { width: min(100%, 900px); max-height: min(calc(100vh - 40px), 900px); max-height: min(calc(100dvh - 40px), 900px); }
+.admin-dialog > .eyebrow { margin-bottom: 8px; color: #a4b682; }
+.admin-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.admin-stat { display: grid; gap: 6px; padding: 15px; border: 1px solid #343744; border-radius: 9px; background: #20232d; }
+.admin-stat span { color: #c5c6cf; font-size: 11px; font-weight: 600; }
+.admin-stat strong { color: var(--accent); font: 600 26px "Space Grotesk", sans-serif; }
+.admin-stat small { color: #858895; font-size: 10px; }
+.admin-load-message { margin: 14px 0; color: #9295a2; font-size: 12px; }
+.admin-feedback-list { display: grid; gap: 10px; }
+.admin-feedback-card { display: grid; gap: 9px; padding: 14px; border: 1px solid #343744; border-radius: 9px; background: #20232d; }
+.admin-feedback-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-feedback-type { padding: 4px 7px; border-radius: 5px; background: #303342; color: #c9c4ed; font-size: 10px; font-weight: 600; }
+.admin-feedback-header time { color: #848795; font-size: 10px; text-align: right; }
+.admin-feedback-summary { margin: 0; font-size: 14px; font-weight: 600; overflow-wrap: anywhere; }
+.admin-feedback-details { margin: 0; color: #b6b8c2; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; white-space: pre-wrap; }
+.admin-feedback-metadata { margin: 0; color: #828694; font-size: 10px; overflow-wrap: anywhere; }
+.admin-feedback-status-label { display: grid; width: min(100%, 190px); gap: 5px; color: #9b9eaa; font-size: 10px; }
+.admin-feedback-status { min-height: 36px; padding: 7px 9px; font-size: 11px; }
+.admin-dialog #loadMoreAdminFeedbackBtn { margin-top: 12px; }
 .toast-region { position: fixed; z-index: 20; right: 20px; bottom: 20px; display: grid; gap: 8px; width: min(360px, calc(100vw - 40px)); }
 .toast { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid #3a3d49; border-radius: 9px; background: #242731; color: #dedfe5; box-shadow: 0 8px 25px #0004; font-size: 11px; animation: toast-in .2s ease-out; }
 .toast-message { min-width: 0; overflow-wrap: anywhere; }
