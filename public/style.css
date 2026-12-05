@@ -358,7 +358,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
 .people-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 2px 8px; }
 .people-panel-heading h2 { margin: 0; color: #d3d4dc; font: 600 13px "Space Grotesk", sans-serif; }
 .people-panel-actions { display: flex; align-items: center; gap: 5px; }
-.details-panel .people-list { max-height: min(32vh, 250px); }
+.details-panel .people-list { flex: 0 0 auto; max-height: min(32vh, 250px); }
 .details-panel .requests-section { max-height: min(30vh, 230px); padding-top: 13px; }
 .details-panel .request-list { max-height: min(25vh, 190px); }
 .details-panel .empty-list { margin: 0; padding: 6px 4px; }
